@@ -5,83 +5,25 @@ using namespace std;
 struct User {
     string username;
     string password; 
+    string role;
     User* next;
     
-    User(string u, string p) {
+    User(const string& u, const string& p, const string& r = "viewer") {
         username = u;
         password = p;
+        role = r;
         next = nullptr;
     }
 };
 
-bool insertUser(User*& head, const string& username, const string& password);
-User* findUser(User* head, const string& username);
-bool authenticate(User* head, const string& username, const string& password);
-bool removeFront(User*& head);
-bool removeByUsername(User*& head, const string& username);
-void clearList(User*& head);
-size_t size(User* head);
-void printUsers(User* head);
 
 int main() {
-   User* head = nullptr;
-
-       
-  insertUser(head, "bob", "456");
-  insertUser(head, "alice", "123");
-  insertUser(head, "charlie", "789");
-  insertUser(head, "charles", "202");
-  insertUser(head, "delrick", "199");
-  insertUser(head, "william", "200");
-  insertUser(head, "diana", "111");
-  insertUser(head, "abdulah", "887");
-  insertUser(head, "gumball", "211");
-  insertUser(head, "darwin", "212");
-
-  printUsers(head);
-     
-  if(findUser(head, "tobias")) {
-     cout << "User was found!\n";
-  }
-      
-  else {
-        cout << "User was NOT found!\n";
-  }
-
-  
-  if (authenticate(head, "gumball", "L@dyW3ll")) {
-     cout << "You have been granted access! \n";
-  }
-
-   else {
-        cout << "Username or password is incorrect! \n";
-      }
-      
-
-          cout << "Size: " << size(head) << "\n";
-
-       removeFront(head);
-       printUsers(head);
-
-          removeByUsername(head, "charlie");
-          printUsers(head);
-      
-             cout << "Size: " << size(head) << "\n";
-
-             clearList(head);
-    
-            printUsers(head);
+   
     return 0;
 }
 
-// -----------------------------
-// Core API — implement these
-// -----------------------------
 
-// Inserts a new (username, password) at the END of the list.
-// If username already exists, do NOT insert a duplicate; return false.
-// Otherwise insert and return true.
-bool insertUser(User*& head, const string& username, const string& password) {  
+bool insertUser(User*& head, const string& username, const string& password, const string& role = "viewer") {  
     //RUNTIME: O(n)
     
      if(head == nullptr) {
@@ -142,6 +84,29 @@ bool authenticate(User* head, const string& username, const string& password) {
     return false;
 }
 
+bool authorize(User*head, const string& username, const string& action) {
+
+     User* user =  findUser(head, username);
+
+         if(!user) {
+           return false;
+         }
+
+         if(user->role == "admin") {
+           return true;
+         }
+
+         if(user->role == "editor") {
+           return (action == "view" || action == "edit" || action == "create");
+         }
+      
+          if(user->role == "viewer") {
+           return (action == "view");
+          }
+
+    return false;
+
+}
 // Deletes the FIRST node (head) and updates head. No-op if list is empty.
 // Return true if a node was deleted, false otherwise.
 bool removeFront(User*& head) {
