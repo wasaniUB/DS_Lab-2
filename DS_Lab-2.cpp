@@ -33,19 +33,19 @@ bool insertUser(User*& head, const string& username, const string& password, con
 
         User* current = head;
 
-    while(current) {
+           while(current) {
             
-           if(current->username == username) {
-               return false;
-          }
+              if(current->username == username) {
+                  return false;
+             }
 
-             if(current->next == nullptr) {
-               current->next = new User(username, password);
-                 return true;
-         }
-          current = current->next;
+                if(current->next == nullptr) {
+                  current->next = new User(username, password, role);
+                    return true;
+            }
+             current = current->next;
          
-    }
+       }
  
     return false;
 }
