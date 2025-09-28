@@ -16,9 +16,10 @@ struct User {
     }
 };
 
-
 int main() {
    
+   
+
     return 0;
 }
 
@@ -44,13 +45,13 @@ bool insertUser(User*& head, const string& username, const string& password, con
                     return true;
             }
              current = current->next;
-         
+          
        }
  
     return false;
 }
 
-// Returns pointer to the node with matching username; otherwise nullptr.
+
 User* findUser(User* head, const string& username) { 
     //RUNTIME: O(n)
     User* search = head;
@@ -107,120 +108,6 @@ bool authorize(User*head, const string& username, const string& action) {
     return false;
 
 }
-// Deletes the FIRST node (head) and updates head. No-op if list is empty.
-// Return true if a node was deleted, false otherwise.
-bool removeFront(User*& head) {
-     //RUNTIME: O(1)
 
-    if (head == nullptr) {
-        return false;
-    }
-
-     else if (head != nullptr) {
-           User* temp = head;
-           head = head->next;
-            delete temp;
-
-            return true;
-     }
-
-    return false;
-}
-
-// Deletes the node with matching username (first match only).
-// Return true if a node was found & deleted; false if not found.
-bool removeByUsername(User*& head, const string& username) {
-      //RUNTIME: O(n)
-
-    User* previous = head;
-    User* current = head->next;
-
-    if(head == nullptr) {
-        return false;
-    }
-   
-      if(head->username == username) {
-        User* temp = head;
-        head = head->next;
-        delete temp;
-
-        return true;
-
-      }
-
-      while (current != nullptr) {
-        if(current->username == username) {
-            previous->next = current->next;
-            delete current;
-
-            return true;
-        }
-
-       previous = current;
-       current = current->next;
-      }
-
-    return false;
-}
-
-// Deletes ALL nodes and sets head=nullptr. 
-void clearList(User*& head) {
-      //RUNTIME: O(n)
-
-    if (head == nullptr) {
-        cout << "Everything is already gone. Nothing to delete \n";
-    }
-
-    while(head != nullptr) {
-           User* temp = head;
-           head = head->next;
-           delete temp;
-    }
-    head = nullptr;
-
-    cout << "All nodes were deleted. Your list has been cleard.\n";
-    
-}
-
-// Returns number of nodes.
-size_t size(User* head) {
-     //RUNTIME: O(n)
-
-    size_t count = 0;
-
-    User* current = head;
-
-        while(current != nullptr) {
-             count++;
-             current = current->next;
-        }
-
-     return count;
-    
-    return 0;
-}
-
-// Prints usernames in order, separated by " -> " then " -> NULL".
-// Example: alice -> bob -> charlie -> NULL
-void printUsers(User* head) {
-     //RUNTIME: O(n)
-     
-    User* current = head;
-    
-    cout << "Contents: \n";
-
-        while(current != nullptr) {
-            cout << current->username;
-
-            if(current->next != nullptr) {
-               cout << " -> ";
-          }
-
-        current = current->next;
-    }
-
-     cout << " -> NULL \n";
-    
-}
 
 
