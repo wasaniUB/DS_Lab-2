@@ -1,33 +1,50 @@
 #include <iostream>
+#include <vector>
 using namespace std;
 
 
 struct User {
     string username;
     string password; 
-    string role;
+    vector<string> permissions;
     User* next;
     
-    User(const string& u, const string& p, const string& r = "viewer") {
+    User(const string& u, const string& p, const vector<string>& perms = {"view"}) {
         username = u;
         password = p;
-        role = r;
+        permissions = perms;
         next = nullptr;
     }
 };
 
+bool insertUser(User*& head, const string& username, const string& password, const vector<string>& perms);
+User* findUser(User* head, const string& username);
+bool authenticate(User* head, const string& username, const string& password);
+bool authorize(User*head, const string& username, const string& action);
 
 int main() {
+     
+    User* head = nullptr;
+
+    insertUser(head, "alice", "123", {"view", "edit"});
+    insertUser(head, "bob", "456", {"view"});
+    insertUser(head, "charlie", "789", {"view", "edit", "create", "delete"}); 
+
+    cout << boolalpha;
+    
+    cout << "Alice edit:" << authorize(head, "alice", "edit") << boolalpha <<"\n";     
+    cout <<  "Bob edit: " << authorize(head, "bob", "edit") << boolalpha <<"\n";       
+    cout << "Charlie delete: " << authorize(head, "charlie", "delete") << boolalpha << "\n"; 
    
+
     return 0;
 }
 
 
-bool insertUser(User*& head, const string& username, const string& password, const string& role = "viewer") {  
-    //RUNTIME: O(n)
+bool insertUser(User*& head, const string& username, const string& password, const vector<string>& perms) {  
     
      if(head == nullptr) {
-         head = new User(username, password);
+         head = new User(username, password, perms);
         return true;
      }
 
@@ -40,19 +57,19 @@ bool insertUser(User*& head, const string& username, const string& password, con
              }
 
                 if(current->next == nullptr) {
-                  current->next = new User(username, password, role);
+                  current->next = new User(username, password, perms);
                     return true;
             }
              current = current->next;
-         
+          
        }
  
     return false;
 }
 
-// Returns pointer to the node with matching username; otherwise nullptr.
+
 User* findUser(User* head, const string& username) { 
-    //RUNTIME: O(n)
+
     User* search = head;
 
 
@@ -70,7 +87,7 @@ User* findUser(User* head, const string& username) {
 
 // Returns true if (username, password) matches an existing node; false otherwise.
 bool authenticate(User* head, const string& username, const string& password) {  
-    //RUNTIME: O(n)
+    
       User* current = head;
 
       while(current != nullptr) {
@@ -92,135 +109,15 @@ bool authorize(User*head, const string& username, const string& action) {
            return false;
          }
 
-         if(user->role == "admin") {
-           return true;
-         }
-
-         if(user->role == "editor") {
-           return (action == "view" || action == "edit" || action == "create");
-         }
-      
-          if(user->role == "viewer") {
-           return (action == "view");
+          for(int i = 0; i < user->permissions.size(); i++) {
+            if(user->permissions[i] == action) {
+                return true;
+            }
           }
 
     return false;
 
 }
-// Deletes the FIRST node (head) and updates head. No-op if list is empty.
-// Return true if a node was deleted, false otherwise.
-bool removeFront(User*& head) {
-     //RUNTIME: O(1)
 
-    if (head == nullptr) {
-        return false;
-    }
-
-     else if (head != nullptr) {
-           User* temp = head;
-           head = head->next;
-            delete temp;
-
-            return true;
-     }
-
-    return false;
-}
-
-// Deletes the node with matching username (first match only).
-// Return true if a node was found & deleted; false if not found.
-bool removeByUsername(User*& head, const string& username) {
-      //RUNTIME: O(n)
-
-    User* previous = head;
-    User* current = head->next;
-
-    if(head == nullptr) {
-        return false;
-    }
-   
-      if(head->username == username) {
-        User* temp = head;
-        head = head->next;
-        delete temp;
-
-        return true;
-
-      }
-
-      while (current != nullptr) {
-        if(current->username == username) {
-            previous->next = current->next;
-            delete current;
-
-            return true;
-        }
-
-       previous = current;
-       current = current->next;
-      }
-
-    return false;
-}
-
-// Deletes ALL nodes and sets head=nullptr. 
-void clearList(User*& head) {
-      //RUNTIME: O(n)
-
-    if (head == nullptr) {
-        cout << "Everything is already gone. Nothing to delete \n";
-    }
-
-    while(head != nullptr) {
-           User* temp = head;
-           head = head->next;
-           delete temp;
-    }
-    head = nullptr;
-
-    cout << "All nodes were deleted. Your list has been cleard.\n";
-    
-}
-
-// Returns number of nodes.
-size_t size(User* head) {
-     //RUNTIME: O(n)
-
-    size_t count = 0;
-
-    User* current = head;
-
-        while(current != nullptr) {
-             count++;
-             current = current->next;
-        }
-
-     return count;
-    
-    return 0;
-}
-
-// Prints usernames in order, separated by " -> " then " -> NULL".
-// Example: alice -> bob -> charlie -> NULL
-void printUsers(User* head) {
-     //RUNTIME: O(n)
-     
-    User* current = head;
-    
-    cout << "Contents: \n";
-
-        while(current != nullptr) {
-            cout << current->username;
-
-            if(current->next != nullptr) {
-               cout << " -> ";
-          }
-
-        current = current->next;
-    }
-
-     cout << " -> NULL \n";
-    
-}
 
 
